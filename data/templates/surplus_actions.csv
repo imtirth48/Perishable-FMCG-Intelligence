@@ -1,0 +1,2 @@
+action_id,created_at,batch_id,product_id,store_id,action_type,quantity,discount_pct,target_store,partner_id,status,notes
+1,2026-12-21T10:00:00,B0026,P005,Demo Store,Markdown,3,20,, ,Planned,Synthetic example

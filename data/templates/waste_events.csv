@@ -1,0 +1,2 @@
+waste_id,event_date,batch_id,product_id,store_id,quantity,reason,unit_cost,waste_cost,notes
+1,2026-12-20,B0025,P005,Demo Store,2,Expired,24,48,Synthetic example

@@ -1,0 +1,2 @@
+feedback_id,feedback_date,product_id,rating,comment,sentiment,aspect
+1,2026-12-22,P100,5,Product felt fresh,Positive,Freshness

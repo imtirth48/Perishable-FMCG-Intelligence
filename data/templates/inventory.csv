@@ -1,0 +1,2 @@
+batch_id,product_id,store_id,batch_qty,received_date,expiry_date
+B100,P100,Store A,20,2026-12-20,2026-12-25

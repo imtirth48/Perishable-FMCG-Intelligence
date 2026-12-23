@@ -1,0 +1,2 @@
+FreshPulse Retailer Edition
+Version: 3.0.0

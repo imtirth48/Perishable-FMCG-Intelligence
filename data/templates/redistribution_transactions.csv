@@ -1,0 +1,2 @@
+transaction_id,action_id,partner_id,batch_id,product_id,store_id,quantity,requested_at,scheduled_pickup,status,delivered_at,notes
+1,2,1,B0038,P007,Demo Store,2,2026-12-21T10:00:00,2026-12-22,Scheduled,,Synthetic example

@@ -1,0 +1,25 @@
+FRESHPULSE V3 - RETAILER EDITION
+================================
+
+WINDOWS QUICK START
+
+1. Stop any older FreshPulse / Streamlit window using CTRL+C.
+2. Extract this ZIP into a NEW folder (do not overwrite the old V2 folder).
+3. Open the extracted Perishable-FMCG-Intelligence-v3 folder.
+4. Double-click run_app.bat.
+5. Wait for dependency setup the first time.
+6. Open the local Streamlit URL shown in the terminal (normally http://localhost:8501).
+
+The launcher prefers Python 3.12, then 3.13, then 3.11.
+It creates its own .venv and installs the packages automatically.
+No manual pip commands are needed.
+An internet connection is required for the first-time package installation.
+
+The V3 app adds retailer operations:
+- Waste event recording with stock write-off
+- Markdown and inter-store transfer actions
+- NGO / redistribution partner directory
+- Donation request and delivery tracking
+- Reports separating actual waste from completed recovery
+
+All included demo data is synthetic. Use public / licensed / approved data only.
