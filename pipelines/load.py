@@ -6,7 +6,9 @@ import argparse
 import sqlite3
 
 import pandas as pd
+import time
 
+from pipelines.audit import start_run, finish_run
 from src.database import TABLE_COLUMNS
 from pipelines.validate import PRIMARY_KEYS
 from pipelines.transform import (
@@ -206,28 +208,138 @@ def load_datasets(
     return load_counts
 
 
+
 def run_etl(
     source_dir: Path | None = None,
     output_dir: Path = PROCESSED_DIR,
     db_path: Path = WAREHOUSE_DB_PATH,
 ) -> dict:
-    """Run extraction, validation, transformation and warehouse loading."""
+    """Run ETL and automatically record execution metrics."""
 
-    pipeline_result = run_pipeline(
-        source_dir=source_dir,
-        output_dir=output_dir,
+    db_path = Path(db_path)
+
+    effective_source = (
+        Path(source_dir)
+        if source_dir is not None
+        else ROOT / "data" / "raw"
     )
 
-    load_counts = load_datasets(
-        pipeline_result["transformed"],
-        db_path=db_path,
+    # Create an audit record before starting the pipeline.
+    run_id = start_run(
+        db_path,
+        source_path=effective_source,
+        output_path=output_dir,
     )
 
-    return {
-        **pipeline_result,
-        "loaded_rows": load_counts,
-        "warehouse_path": Path(db_path),
-    }
+    start_time = time.perf_counter()
+
+    pipeline_result = None
+    load_counts = {}
+
+    try:
+        # Run extraction, validation and transformation.
+        pipeline_result = run_pipeline(
+            source_dir=source_dir,
+            output_dir=output_dir,
+        )
+
+        validation_results = pipeline_result["validation"]
+
+        # Load transformed datasets into the warehouse.
+        load_counts = load_datasets(
+            pipeline_result["transformed"],
+            db_path=db_path,
+        )
+
+        # Calculate execution metrics.
+        rows_extracted = sum(
+            result["total_rows"]
+            for result in validation_results.values()
+        )
+
+        rows_accepted = sum(
+            result["accepted_rows"]
+            for result in validation_results.values()
+        )
+
+        rows_rejected = sum(
+            result["rejected_rows"]
+            for result in validation_results.values()
+        )
+
+        rows_loaded = sum(load_counts.values())
+
+        duration = round(
+            time.perf_counter() - start_time,
+            3,
+        )
+
+        # Mark this execution as successful.
+        finish_run(
+            db_path,
+            run_id,
+            "SUCCESS",
+            datasets_processed=len(validation_results),
+            rows_extracted=rows_extracted,
+            rows_accepted=rows_accepted,
+            rows_rejected=rows_rejected,
+            rows_loaded=rows_loaded,
+            duration_seconds=duration,
+        )
+
+        return {
+            **pipeline_result,
+            "loaded_rows": load_counts,
+            "warehouse_path": db_path,
+            "audit_run_id": run_id,
+        }
+
+    except Exception as exc:
+
+        # Capture any metrics available before the failure.
+        validation_results = (
+            pipeline_result.get("validation", {})
+            if pipeline_result else {}
+        )
+
+        rows_extracted = sum(
+            result["total_rows"]
+            for result in validation_results.values()
+        )
+
+        rows_accepted = sum(
+            result["accepted_rows"]
+            for result in validation_results.values()
+        )
+
+        rows_rejected = sum(
+            result["rejected_rows"]
+            for result in validation_results.values()
+        )
+
+        duration = round(
+            time.perf_counter() - start_time,
+            3,
+        )
+
+        # Record the failed execution.
+        finish_run(
+            db_path,
+            run_id,
+            "FAILED",
+            datasets_processed=len(validation_results),
+            rows_extracted=rows_extracted,
+            rows_accepted=rows_accepted,
+            rows_rejected=rows_rejected,
+            rows_loaded=sum(load_counts.values()),
+            duration_seconds=duration,
+            error_type=type(exc).__name__,
+            error_message=str(exc),
+        )
+
+        # Preserve the original pipeline exception.
+        raise
+
 
 
 def main():
