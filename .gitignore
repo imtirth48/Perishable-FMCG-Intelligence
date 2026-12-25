@@ -7,3 +7,5 @@ data/*.db
 data/raw/*
 !data/raw/README.md
 data/quarantine/*
+data/processed/*
+!data/processed/README.md
